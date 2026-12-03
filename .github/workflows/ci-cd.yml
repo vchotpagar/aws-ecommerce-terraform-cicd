@@ -1,4 +1,4 @@
-name: Build and Push E-Commerce Image to AWS ECR
+name: Build and Deploy E-Commerce App to AWS ECS
 
 on:
   push:
@@ -8,18 +8,20 @@ on:
 env:
   AWS_REGION: ap-southeast-2
   ECR_REPOSITORY: desimart-ecommerce-repo
+  ECS_CLUSTER: desimart-ecs-cluster
+  ECS_SERVICE: desimart-service
 
 jobs:
-  build-and-push:
-    name: Build & Push Docker Image
+  build-and-deploy:
+    name: Build, Push & Deploy to ECS Fargate
     runs-on: ubuntu-latest
 
     steps:
-      # 1. GitHub वरून कोड डाउनलोड करणे
+      # 1. GitHub वरून नवीन कोड घेणे
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # 2. AWS अकाउंटमध्ये लॉगिन करणे (GitHub Secrets वापरून)
+      # 2. AWS मध्ये लॉगिन करणे
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -42,3 +44,11 @@ jobs:
           docker tag $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG $ECR_REGISTRY/$ECR_REPOSITORY:latest
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+      # 5. Continuous Deployment (CD): ECS Fargate वर नवीन आवृत्ती लाइव्ह करणे
+      - name: Force New Deployment on ECS Fargate
+        run: |
+          aws ecs update-service \
+            --cluster $ECS_CLUSTER \
+            --service $ECS_SERVICE \
+            --force-new-deployment
