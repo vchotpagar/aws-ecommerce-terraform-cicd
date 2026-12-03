@@ -20,7 +20,7 @@ function checkDatabase() {
   const connection = mysql.createConnection(dbConfig);
   connection.connect((err) => {
     if (err) {
-      dbStatus = 'Disconnected (Running in Offline Demo Mode)';
+      dbStatus = 'Disconnected (Running in Demo Mode)';
       isDbConnected = false;
     } else {
       dbStatus = 'Connected to AWS RDS MySQL (Private Subnet)';
@@ -47,90 +47,147 @@ app.get('/', (req, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DesiMart | Cloud-Native E-Commerce Store</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <title>DesiMart | Advanced Cloud E-Commerce Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-    body { background: #f4f6f9; color: #1e293b; }
-    
+    body { background: #f1f5f9; color: #1e293b; overflow-x: hidden; }
+
     /* Top DevOps Live Architecture Bar */
     .devops-bar {
-      background: #0f172a; color: #e2e8f0; padding: 10px 5%;
+      background: #0f172a; color: #e2e8f0; padding: 8px 5%;
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.85rem; flex-wrap: wrap; gap: 10px; border-bottom: 2px solid #38bdf8;
+      font-size: 0.8rem; flex-wrap: wrap; gap: 8px; border-bottom: 2px solid #38bdf8;
     }
-    .badge { padding: 4px 12px; border-radius: 20px; font-weight: 600; font-size: 0.78rem; }
+    .badge { padding: 3px 10px; border-radius: 20px; font-weight: 600; font-size: 0.75rem; }
     .badge-green { background: #064e3b; color: #34d399; border: 1px solid #10b981; }
     .badge-red { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
     .badge-blue { background: #1e3a8a; color: #93c5fd; border: 1px solid #3b82f6; }
 
     /* Navbar */
     nav {
-      background: #ffffff; padding: 16px 5%; display: flex;
-      justify-content: space-between; align-items: center;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 100;
+      background: #ffffff; padding: 14px 5%; display: flex;
+      justify-content: space-between; align-items: center; gap: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06); position: sticky; top: 0; z-index: 100; flex-wrap: wrap;
     }
-    .logo { font-size: 1.6rem; font-weight: 700; color: #2563eb; display: flex; align-items: center; gap: 8px; }
+    .logo { font-size: 1.6rem; font-weight: 700; color: #2563eb; cursor: pointer; }
     .logo span { color: #f59e0b; }
+    .search-box { flex: 1; max-width: 450px; display: flex; }
+    .search-box input {
+      width: 100%; padding: 9px 14px; border: 1.5px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.9rem; outline: none; transition: 0.2s;
+    }
+    .search-box input:focus { border-color: #2563eb; }
     .cart-btn {
-      background: #2563eb; color: white; border: none; padding: 10px 20px;
+      background: #2563eb; color: white; border: none; padding: 10px 18px;
       border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px;
       transition: 0.2s;
     }
-    .cart-btn:hover { background: #1d4ed8; transform: translateY(-1px); }
+    .cart-btn:hover { background: #1d4ed8; }
 
     /* Hero Banner */
     .hero {
-      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #0ea5e9 100%);
-      color: white; padding: 60px 5%; text-align: center;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
+      color: white; padding: 40px 5%; text-align: center;
     }
-    .hero h1 { font-size: 2.6rem; margin-bottom: 12px; font-weight: 700; }
-    .hero p { font-size: 1.1rem; opacity: 0.9; max-width: 650px; margin: 0 auto 24px; }
-    .hero-tag {
-      display: inline-block; background: rgba(255,255,255,0.18); padding: 6px 16px;
-      border-radius: 30px; font-size: 0.85rem; margin-bottom: 15px; backdrop-filter: blur(4px);
+    .hero h1 { font-size: 2.2rem; margin-bottom: 8px; font-weight: 700; }
+    .hero p { font-size: 0.98rem; opacity: 0.92; max-width: 650px; margin: 0 auto; }
+
+    /* Category Filter Pills */
+    .container { max-width: 1280px; margin: 30px auto; padding: 0 20px; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; justify-content: center; }
+    .filter-btn {
+      background: white; border: 1.5px solid #cbd5e1; padding: 7px 16px; border-radius: 25px;
+      font-size: 0.85rem; font-weight: 600; color: #475569; cursor: pointer; transition: 0.2s;
     }
+    .filter-btn.active, .filter-btn:hover { background: #2563eb; color: white; border-color: #2563eb; }
 
     /* Products Grid */
-    .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
-    .section-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 24px; color: #0f172a; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
-    
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
     .card {
-      background: white; border-radius: 14px; overflow: hidden;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s; display: flex; flex-direction: column;
+      background: white; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.05); transition: 0.25s; display: flex; flex-direction: column;
+      border: 1px solid #e2e8f0;
     }
-    .card:hover { transform: translateY(-6px); box-shadow: 0 12px 25px rgba(0,0,0,0.1); }
+    .card:hover { transform: translateY(-5px); box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
     .card-img {
-      height: 190px; display: flex; align-items: center; justify-content: center;
-      font-size: 4.5rem; background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+      height: 165px; display: flex; align-items: center; justify-content: center;
+      font-size: 4.2rem; background: linear-gradient(145deg, #f8fafc, #e2e8f0); cursor: pointer;
+      position: relative;
     }
-    .card-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .category { font-size: 0.75rem; text-transform: uppercase; color: #2563eb; font-weight: 600; letter-spacing: 0.5px; }
-    .card-title { font-size: 1.15rem; font-weight: 600; margin: 6px 0; color: #1e293b; }
-    .card-desc { font-size: 0.85rem; color: #64748b; margin-bottom: 16px; }
-    .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
-    .price { font-size: 1.25rem; font-weight: 700; color: #0f172a; }
+    .rating-tag {
+      position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.9);
+      padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; color: #d97706;
+    }
+    .card-body { padding: 16px; flex-grow: 1; display: flex; flex-direction: column; }
+    .category { font-size: 0.72rem; text-transform: uppercase; color: #2563eb; font-weight: 600; }
+    .card-title { font-size: 1.05rem; font-weight: 600; margin: 4px 0; color: #0f172a; cursor: pointer; }
+    .card-title:hover { color: #2563eb; }
+    .card-desc { font-size: 0.82rem; color: #64748b; margin-bottom: 14px; line-height: 1.4; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; border-top: 1px solid #f1f5f9; }
+    .price { font-size: 1.18rem; font-weight: 700; color: #0f172a; }
     .add-btn {
-      background: #10b981; color: white; border: none; padding: 8px 16px;
-      border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s;
+      background: #10b981; color: white; border: none; padding: 7px 14px;
+      border-radius: 7px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.2s;
     }
     .add-btn:hover { background: #059669; }
 
-    /* Toast Notification */
-    #toast {
-      visibility: hidden; min-width: 260px; background-color: #0f172a; color: #fff;
-      text-align: center; border-radius: 8px; padding: 14px; position: fixed;
-      z-index: 999; right: 25px; bottom: 25px; font-size: 0.9rem;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.2); border-left: 4px solid #10b981;
+    /* Slide-over Cart Drawer */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 200;
+      display: none; backdrop-filter: blur(2px);
     }
-    #toast.show { visibility: visible; animation: fadein 0.3s, fadeout 0.3s 2.5s; }
-    @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 25px; opacity: 1;} }
-    @keyframes fadeout { from {bottom: 25px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    .cart-drawer {
+      position: fixed; top: 0; right: -420px; width: 100%; max-width: 400px; height: 100vh;
+      background: white; z-index: 201; box-shadow: -5px 0 25px rgba(0,0,0,0.15);
+      display: flex; flex-direction: column; transition: right 0.3s ease;
+    }
+    .cart-drawer.open { right: 0; }
+    .drawer-header {
+      padding: 18px 20px; background: #0f172a; color: white;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .close-btn { background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+    .cart-items { flex: 1; overflow-y: auto; padding: 16px; }
+    .cart-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid #e2e8f0; gap: 10px;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 26px; height: 26px; border: 1px solid #cbd5e1; background: #f8fafc;
+      border-radius: 5px; font-weight: 700; cursor: pointer;
+    }
+    .drawer-footer { padding: 18px 20px; background: #f8fafc; border-top: 1px solid #e2e8f0; }
+    .checkout-btn {
+      width: 100%; background: #2563eb; color: white; border: none; padding: 12px;
+      border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 12px;
+    }
+    .checkout-btn:hover { background: #1d4ed8; }
 
-    footer {
-      background: #0f172a; color: #94a3b8; text-align: center; padding: 24px; margin-top: 60px; font-size: 0.85rem;
+    /* Modal (Product Detail & Checkout) */
+    .modal {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: white; width: 92%; max-width: 480px; border-radius: 14px;
+      z-index: 300; display: none; box-shadow: 0 20px 40px rgba(0,0,0,0.25); overflow: hidden;
     }
+    .modal-body { padding: 24px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 0.9rem;
+    }
+
+    /* Toast */
+    #toast {
+      visibility: hidden; min-width: 250px; background: #0f172a; color: #fff;
+      text-align: center; border-radius: 8px; padding: 12px 18px; position: fixed;
+      z-index: 400; left: 50%; bottom: 25px; transform: translateX(-50%); font-size: 0.88rem;
+      border-bottom: 3px solid #10b981; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    #toast.show { visibility: visible; }
+
+    footer { background: #0f172a; color: #94a3b8; text-align: center; padding: 22px; margin-top: 50px; font-size: 0.85rem; }
   </style>
 </head>
 <body>
@@ -139,117 +196,319 @@ app.get('/', (req, res) => {
   <div class="devops-bar">
     <div>🚀 <strong>AWS 3-Tier Live Architecture</strong> | Region: <code>ap-southeast-2 (Sydney)</code></div>
     <div>
-      <span class="badge badge-blue">ECS Container: ${containerId}</span>
-      <span class="badge ${isDbConnected ? 'badge-green' : 'badge-red'}">RDS MySQL: ${dbStatus}</span>
+      <span class="badge badge-blue">ECS Task: ${containerId}</span>
+      <span class="badge ${isDbConnected ? 'badge-green' : 'badge-red'}">RDS: ${dbStatus}</span>
     </div>
   </div>
 
-  <!-- Navigation -->
+  <!-- Navbar -->
   <nav>
-    <div class="logo">🛒 Desi<span>Mart</span></div>
-    <button class="cart-btn" onclick="showToast('Cart Total: ₹' + totalAmount + ' (' + cartCount + ' items)')">
-      🛍️ Cart (<span id="cart-count">0</span>)
+    <div class="logo" onclick="filterCategory('All')">🛒 Desi<span>Mart</span></div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search 30+ products (headphones, watch, almonds...)" onkeyup="renderProducts()" />
+    </div>
+    <button class="cart-btn" onclick="toggleCart(true)">
+      🛍️ Cart (<span id="cart-count">0</span>) • ₹<span id="nav-total">0</span>
     </button>
   </nav>
 
   <!-- Hero Banner -->
   <section class="hero">
-    <div class="hero-tag">⚡ Powered by Terraform, Docker, GitHub Actions & AWS Fargate</div>
-    <h1>Next-Gen Cloud Shopping Experience</h1>
-    <p>High-availability 3-tier e-commerce storefront running seamlessly on Amazon ECS Fargate with Private RDS MySQL database.</p>
+    <h1>Mega Cloud Sale — 30+ Curated Products</h1>
+    <p>Select products, view details, manage your cart, and experience seamless end-to-end checkout powered by AWS ECS Fargate & RDS.</p>
   </section>
 
-  <!-- Product Catalog -->
+  <!-- Main Catalog -->
   <div class="container">
-    <h2 class="section-title">🔥 Trending Products</h2>
-    <div class="grid">
-      
-      <div class="card">
-        <div class="card-img">🎧</div>
-        <div class="card-body">
-          <div>
-            <div class="category">Electronics</div>
-            <div class="card-title">Pro Wireless ANC Headphones</div>
-            <div class="card-desc">Active noise cancellation with 40-hour battery backup & deep bass.</div>
-          </div>
-          <div class="card-footer">
-            <span class="price">₹4,999</span>
-            <button class="add-btn" onclick="addToCart('Pro Wireless Headphones', 4999)">+ Add to Cart</button>
-          </div>
-        </div>
-      </div>
+    <div class="filters" id="categoryFilters">
+      <button class="filter-btn active" onclick="setCategory('All', this)">All Products (30)</button>
+      <button class="filter-btn" onclick="setCategory('Electronics', this)">Electronics</button>
+      <button class="filter-btn" onclick="setCategory('Wearables', this)">Wearables</button>
+      <button class="filter-btn" onclick="setCategory('Gourmet Foods', this)">Gourmet Foods</button>
+      <button class="filter-btn" onclick="setCategory('Fashion', this)">Fashion</button>
+      <button class="filter-btn" onclick="setCategory('Home & Kitchen', this)">Home & Kitchen</button>
+    </div>
 
-      <div class="card">
-        <div class="card-img">⌚</div>
-        <div class="card-body">
-          <div>
-            <div class="category">Wearables</div>
-            <div class="card-title">Smart Fitness Watch Ultra</div>
-            <div class="card-desc">AMOLED display, SpO2 monitor, GPS tracking & waterproof design.</div>
-          </div>
-          <div class="card-footer">
-            <span class="price">₹3,499</span>
-            <button class="add-btn" onclick="addToCart('Smart Fitness Watch', 3499)">+ Add to Cart</button>
-          </div>
-        </div>
-      </div>
+    <div class="grid" id="productGrid"></div>
+  </div>
 
-      <div class="card">
-        <div class="card-img">🥜</div>
-        <div class="card-body">
-          <div>
-            <div class="category">Gourmet Foods</div>
-            <div class="card-title">Mangalmurti Roasted Dry-Fruit Box</div>
-            <div class="card-desc">Premium peri-peri & salted almonds, cashews and pistachios pack.</div>
-          </div>
-          <div class="card-footer">
-            <span class="price">₹850</span>
-            <button class="add-btn" onclick="addToCart('Roasted Dry-Fruit Box', 850)">+ Add to Cart</button>
-          </div>
-        </div>
-      </div>
+  <!-- Overlay -->
+  <div class="overlay" id="overlay" onclick="closeAllModals()"></div>
 
-      <div class="card">
-        <div class="card-img">💻</div>
-        <div class="card-body">
-          <div>
-            <div class="category">Accessories</div>
-            <div class="card-title">Mechanical RGB Dev Keyboard</div>
-            <div class="card-desc">Tactile switches built for cloud engineers & fast coding sessions.</div>
-          </div>
-          <div class="card-footer">
-            <span class="price">₹2,799</span>
-            <button class="add-btn" onclick="addToCart('Mechanical Dev Keyboard', 2799)">+ Add to Cart</button>
-          </div>
-        </div>
+  <!-- Slide-over Cart Drawer -->
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="drawer-header">
+      <h3>🛍️ Your Shopping Cart</h3>
+      <button class="close-btn" onclick="toggleCart(false)">&times;</button>
+    </div>
+    <div class="cart-items" id="cartItemsContainer"></div>
+    <div class="drawer-footer">
+      <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:700;">
+        <span>Total Payable:</span>
+        <span>₹<span id="drawerTotal">0</span></span>
       </div>
-
+      <button class="checkout-btn" onclick="openCheckout()">Proceed to Checkout →</button>
     </div>
   </div>
 
-  <div id="toast">Added to cart!</div>
+  <!-- Product Detail Modal -->
+  <div class="modal" id="productModal">
+    <div class="drawer-header">
+      <h3 id="modalTitle">Product Details</h3>
+      <button class="close-btn" onclick="closeAllModals()">&times;</button>
+    </div>
+    <div class="modal-body" id="modalContent"></div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal" id="checkoutModal">
+    <div class="drawer-header">
+      <h3>💳 Express Checkout</h3>
+      <button class="close-btn" onclick="closeAllModals()">&times;</button>
+    </div>
+    <div class="modal-body" id="checkoutContent">
+      <form onsubmit="placeOrder(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="custName" required placeholder="Enter your full name" />
+        </div>
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <input type="tel" id="custPhone" required placeholder="e.g. 9876543210" />
+        </div>
+        <div class="form-group">
+          <label>Delivery Address (City & Pincode)</label>
+          <textarea id="custAddress" rows="2" required placeholder="Flat No, Area, Pune - 411045"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="payMethod">
+            <option value="UPI (GPay / PhonePe)">UPI (GPay / PhonePe / Paytm)</option>
+            <option value="Credit / Debit Card">Credit / Debit Card</option>
+            <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+          </select>
+        </div>
+        <div style="background:#f1f5f9; padding:10px; border-radius:8px; font-weight:600; display:flex; justify-content:space-between;">
+          <span>Order Grand Total:</span>
+          <span style="color:#2563eb;">₹<span id="checkoutTotal">0</span></span>
+        </div>
+        <button type="submit" class="checkout-btn" style="background:#10b981;">✅ Confirm & Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast">Notification</div>
 
   <footer>
-    Built & Automated with Terraform IaC • Docker • GitHub Actions CI/CD • AWS ALB, ECS Fargate & RDS MySQL
+    DesiMart Cloud E-Commerce • Automated with Terraform, Docker, GitHub Actions & AWS ECS Fargate
   </footer>
 
   <script>
-    let cartCount = 0;
-    let totalAmount = 0;
+    // 30 Curated Products Catalog
+    const products = [
+      { id: 1, name: "Pro Wireless ANC Headphones", cat: "Electronics", price: 4999, icon: "🎧", rating: "4.8", desc: "Active noise cancellation with 40-hour battery backup & deep bass." },
+      { id: 2, name: "Smart Fitness Watch Ultra", cat: "Wearables", price: 3499, icon: "⌚", rating: "4.7", desc: "AMOLED display, SpO2 monitor, GPS tracking & 10-day battery." },
+      { id: 3, name: "Mangalmurti Roasted Dry-Fruit Box", cat: "Gourmet Foods", price: 850, icon: "🥜", rating: "4.9", desc: "Premium peri-peri & salted almonds, cashews and pistachios pack." },
+      { id: 4, name: "Mechanical RGB Dev Keyboard", cat: "Electronics", price: 2799, icon: "⌨️", rating: "4.8", desc: "Tactile blue switches built for cloud engineers & fast coding." },
+      { id: 5, name: "4K Ultra HD Action Camera", cat: "Electronics", price: 6499, icon: "📷", rating: "4.6", desc: "Waterproof sports camera with image stabilization & Wi-Fi." },
+      { id: 6, name: "Ergonomic Wireless Mouse", cat: "Electronics", price: 1199, icon: "🖱️", rating: "4.5", desc: "Silent click rechargeable mouse with adjustable DPI." },
+      { id: 7, name: "Bluetooth Portable Boom Speaker", cat: "Electronics", price: 2299, icon: "🔊", rating: "4.7", desc: "20W stereo sound with IPX7 waterproof outdoor body." },
+      { id: 8, name: "USB-C 7-in-1 Multiport Hub", cat: "Electronics", price: 1899, icon: "🔌", rating: "4.6", desc: "HDMI 4K, 3x USB 3.0, SD card reader & 100W PD charging." },
+      { id: 9, name: "20000mAh Fast Power Bank", cat: "Electronics", price: 1699, icon: "🔋", rating: "4.7", desc: "22.5W two-way fast charging lithium polymer battery pack." },
+      { id: 10, name: "Smart Ring Health Tracker", cat: "Wearables", price: 5999, icon: "💍", rating: "4.5", desc: "Sleek titanium smart ring for sleep, heart rate & step tracking." },
+      { id: 11, name: "True Wireless Gaming Earbuds", cat: "Wearables", price: 1799, icon: "🎵", rating: "4.6", desc: "40ms ultra-low latency mode with quad-mic ENC." },
+      { id: 12, name: "Polarized UV400 Aviator Sunglasses", cat: "Wearables", price: 1299, icon: "🕶️", rating: "4.5", desc: "Lightweight metal frame with anti-glare polarized lenses." },
+      { id: 13, name: "Kashmiri Saffron & Honey Jar", cat: "Gourmet Foods", price: 699, icon: "🍯", rating: "4.9", desc: "100% pure organic wildflower honey infused with saffron strands." },
+      { id: 14, name: "Artisanal Dark Chocolate Assortment", cat: "Gourmet Foods", price: 549, icon: "🍫", rating: "4.8", desc: "70% single-origin cocoa chocolates with roasted hazelnut." },
+      { id: 15, name: "Nilgiri Masala Chai Premix", cat: "Gourmet Foods", price: 399, icon: "☕", rating: "4.7", desc: "Authentic cardamom, ginger & clove aromatic tea blend." },
+      { id: 16, name: "Cold-Pressed Extra Virgin Olive Oil", cat: "Gourmet Foods", price: 950, icon: "🫒", rating: "4.6", desc: "Imported 1L bottle ideal for healthy salads and grilling." },
+      { id: 17, name: "Organic Quinoa & Chia Superfood Pack", cat: "Gourmet Foods", price: 480, icon: "🌾", rating: "4.7", desc: "High-protein gluten-free fitness grains combo (1kg)." },
+      { id: 18, name: "Men's Classic Cotton Polo T-Shirt", cat: "Fashion", price: 899, icon: "👕", rating: "4.5", desc: "Breathable 100% combed cotton bio-washed navy polo." },
+      { id: 19, name: "Urban Waterproof Laptop Backpack", cat: "Fashion", price: 1999, icon: "🎒", rating: "4.8", desc: "Fits 16-inch laptop with anti-theft pocket & USB port." },
+      { id: 20, name: "Lightweight Running Sneakers", cat: "Fashion", price: 2499, icon: "👟", rating: "4.6", desc: "Memory foam cushioned sole for daily jogging and gym." },
+      { id: 21, name: "Genuine Leather Slim Wallet", cat: "Fashion", price: 799, icon: "👛", rating: "4.7", desc: "RFID protected handcrafted bi-fold wallet with 8 card slots." },
+      { id: 22, name: "All-Weather Windcheater Jacket", cat: "Fashion", price: 1799, icon: "🧥", rating: "4.6", desc: "Lightweight foldable hooded jacket for monsoon & travel." },
+      { id: 23, name: "Stainless Steel Vacuum Flask (1L)", cat: "Home & Kitchen", price: 749, icon: "🍶", rating: "4.8", desc: "Keeps water hot or cold for 24 hours with copper coating." },
+      { id: 24, name: "Electric Espresso & Cappuccino Maker", cat: "Home & Kitchen", price: 4599, icon: "🫖", rating: "4.7", desc: "15-bar pressure pump with milk frother wand for home cafe." },
+      { id: 25, name: "Smart Wi-Fi LED Desk Lamp", cat: "Home & Kitchen", price: 1399, icon: "💡", rating: "4.6", desc: "3 color temperatures with touch dimming & eye-care mode." },
+      { id: 26, name: "Digital Air Fryer (4.5 Litre)", cat: "Home & Kitchen", price: 5299, icon: "🍟", rating: "4.8", desc: "85% less oil cooking with 8 preset touch menus." },
+      { id: 27, name: "Aromatherapy Ultrasonic Diffuser", cat: "Home & Kitchen", price: 1149, icon: "🕯️", rating: "4.5", desc: "7-color mood LED light with auto shut-off & lavender oil." },
+      { id: 28, name: "Non-Stick Granite Cookware Set", cat: "Home & Kitchen", price: 2899, icon: "🍳", rating: "4.7", desc: "3-piece induction-friendly fry pan, kadhai & tawa set." },
+      { id: 29, name: "HEPA Air Purifier for Bedroom", cat: "Home & Kitchen", price: 6999, icon: "🌬️", rating: "4.8", desc: "Removes 99.97% dust, pollen & smoke with silent sleep mode." },
+      { id: 30, name: "Aluminium Foldable Laptop Stand", cat: "Electronics", price: 999, icon: "💻", rating: "4.9", desc: "6-level height adjustable ergonomic riser for better posture." }
+    ];
 
-    function addToCart(name, price) {
-      cartCount++;
-      totalAmount += price;
-      document.getElementById('cart-count').innerText = cartCount;
-      showToast('✅ ' + name + ' added! Total: ₹' + totalAmount);
+    let selectedCategory = 'All';
+    let cart = [];
+
+    function setCategory(cat, btn) {
+      selectedCategory = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const grid = document.getElementById('productGrid');
+      const filtered = products.filter(p => {
+        const matchCat = selectedCategory === 'All' || p.cat === selectedCategory;
+        const matchText = p.name.toLowerCase().includes(query) || p.cat.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      grid.innerHTML = filtered.map(p => \`
+        <div class="card">
+          <div class="card-img" onclick="openProductDetail(\${p.id})">
+            \${p.icon}
+            <span class="rating-tag">⭐ \${p.rating}</span>
+          </div>
+          <div class="card-body">
+            <div class="category">\${p.cat}</div>
+            <div class="card-title" onclick="openProductDetail(\${p.id})">\${p.name}</div>
+            <div class="card-desc">\${p.desc}</div>
+            <div class="card-footer">
+              <span class="price">₹\${p.price.toLocaleString('en-IN')}</span>
+              <button class="add-btn" onclick="addToCart(\${p.id})">+ Add</button>
+            </div>
+          </div>
+        </div>
+      \`).join('');
+    }
+
+    function openProductDetail(id) {
+      const p = products.find(item => item.id === id);
+      document.getElementById('modalTitle').innerText = p.cat;
+      document.getElementById('modalContent').innerHTML = \`
+        <div style="text-align:center; font-size:5rem; background:#f8fafc; padding:20px; border-radius:12px; margin-bottom:16px;">\${p.icon}</div>
+        <h2 style="font-size:1.3rem; margin-bottom:6px;">\${p.name}</h2>
+        <div style="color:#d97706; font-weight:600; font-size:0.9rem; margin-bottom:10px;">⭐ \${p.rating} / 5.0 • In Stock (Fast Delivery)</div>
+        <p style="color:#475569; font-size:0.92rem; line-height:1.5; margin-bottom:18px;">\${p.desc}</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #e2e8f0; padding-top:16px;">
+          <span style="font-size:1.5rem; font-weight:700;">₹\${p.price.toLocaleString('en-IN')}</span>
+          <button class="add-btn" style="padding:10px 22px; font-size:0.95rem;" onclick="addToCart(\${p.id}); closeAllModals();">🛒 Add to Cart</button>
+        </div>
+      \`;
+      document.getElementById('overlay').style.display = 'block';
+      document.getElementById('productModal').style.display = 'block';
+    }
+
+    function addToCart(id) {
+      const p = products.find(item => item.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) {
+        existing.qty++;
+      } else {
+        cart.push({ ...p, qty: 1 });
+      }
+      updateCartUI();
+      showToast('✅ ' + p.name + ' added to cart!');
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex(item => item.id === id);
+      if (idx > -1) {
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      }
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      document.getElementById('cart-count').innerText = totalItems;
+      document.getElementById('nav-total').innerText = totalPrice.toLocaleString('en-IN');
+      document.getElementById('drawerTotal').innerText = totalPrice.toLocaleString('en-IN');
+
+      const container = document.getElementById('cartItemsContainer');
+      if (cart.length === 0) {
+        container.innerHTML = '<div style="text-align:center; color:#64748b; margin-top:60px;">🛒 Your cart is empty.<br>Add some products to get started!</div>';
+        return;
+      }
+
+      container.innerHTML = cart.map(item => \`
+        <div class="cart-item">
+          <div style="font-size:2rem;">\${item.icon}</div>
+          <div style="flex:1;">
+            <div style="font-weight:600; font-size:0.9rem;">\${item.name}</div>
+            <div style="color:#2563eb; font-weight:600; font-size:0.85rem;">₹\${(item.price * item.qty).toLocaleString('en-IN')}</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty(\${item.id}, -1)">-</button>
+            <span style="font-weight:600; min-width:18px; text-align:center;">\${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(\${item.id}, 1)">+</button>
+          </div>
+        </div>
+      \`).join('');
+    }
+
+    function toggleCart(open) {
+      if (open) {
+        document.getElementById('overlay').style.display = 'block';
+        document.getElementById('cartDrawer').classList.add('open');
+      } else {
+        document.getElementById('cartDrawer').classList.remove('open');
+        document.getElementById('overlay').style.display = 'none';
+      }
+    }
+
+    function openCheckout() {
+      if (cart.length === 0) {
+        showToast('⚠️ Please add at least 1 product to cart first!');
+        return;
+      }
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      document.getElementById('checkoutTotal').innerText = totalPrice.toLocaleString('en-IN');
+      document.getElementById('cartDrawer').classList.remove('open');
+      document.getElementById('checkoutModal').style.display = 'block';
+    }
+
+    function placeOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('custName').value;
+      const method = document.getElementById('payMethod').value;
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const orderId = 'DM-' + Math.floor(100000 + Math.random() * 900000);
+
+      document.getElementById('checkoutContent').innerHTML = \`
+        <div style="text-align:center; padding:15px 5px;">
+          <div style="font-size:4rem; margin-bottom:10px;">🎉</div>
+          <h2 style="color:#10b981; margin-bottom:8px;">Order Placed Successfully!</h2>
+          <p style="color:#475569; font-size:0.92rem; margin-bottom:14px;">Thank you, <strong>\${name}</strong>! Your order has been confirmed.</p>
+          <div style="background:#f8fafc; border:1px dashed #94a3b8; padding:12px; border-radius:8px; text-align:left; font-size:0.88rem; margin-bottom:18px;">
+            <div><strong>Order ID:</strong> \${orderId}</div>
+            <div><strong>Amount Paid:</strong> ₹\${totalPrice.toLocaleString('en-IN')}</div>
+            <div><strong>Payment Mode:</strong> \${method}</div>
+            <div><strong>Served By ECS Node:</strong> ${containerId}</div>
+          </div>
+          <button class="checkout-btn" onclick="resetStore()">Continue Shopping</button>
+        </div>
+      \`;
+      cart = [];
+      updateCartUI();
+    }
+
+    function resetStore() {
+      location.reload();
+    }
+
+    function closeAllModals() {
+      document.getElementById('overlay').style.display = 'none';
+      document.getElementById('cartDrawer').classList.remove('open');
+      document.getElementById('productModal').style.display = 'none';
+      document.getElementById('checkoutModal').style.display = 'none';
     }
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.innerText = msg;
       toast.className = 'show';
-      setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 2800);
+      setTimeout(() => { toast.className = ''; }, 2600);
     }
+
+    renderProducts();
+    updateCartUI();
   </script>
 </body>
 </html>
@@ -258,5 +517,5 @@ app.get('/', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log('DesiMart E-Commerce server running on port' + PORT);
+  console.log('DesiMart E-Commerce server running on port ' + PORT);
 });
