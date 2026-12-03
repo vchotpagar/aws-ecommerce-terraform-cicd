@@ -20,7 +20,7 @@ function checkDatabase() {
   const connection = mysql.createConnection(dbConfig);
   connection.connect((err) => {
     if (err) {
-      dbStatus = 'Disconnected (Running in Demo Mode)';
+      dbStatus = 'Disconnected';
       isDbConnected = false;
     } else {
       dbStatus = 'Connected to AWS RDS MySQL (Private Subnet)';
@@ -47,7 +47,7 @@ app.get('/', (req, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DesiMart | Advanced Cloud E-Commerce Store</title>
+  <title>DesiMart | Online Shopping Store — Flat 20% OFF</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
@@ -85,13 +85,18 @@ app.get('/', (req, res) => {
     }
     .cart-btn:hover { background: #1d4ed8; }
 
-    /* Hero Banner */
+    /* Realistic Hero Banner */
     .hero {
       background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
-      color: white; padding: 40px 5%; text-align: center;
+      color: white; padding: 42px 5%; text-align: center;
     }
-    .hero h1 { font-size: 2.2rem; margin-bottom: 8px; font-weight: 700; }
-    .hero p { font-size: 0.98rem; opacity: 0.92; max-width: 650px; margin: 0 auto; }
+    .offer-pill {
+      display: inline-block; background: #f59e0b; color: #0f172a; font-weight: 700;
+      padding: 5px 16px; border-radius: 25px; font-size: 0.85rem; margin-bottom: 12px;
+      letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+    .hero h1 { font-size: 2.3rem; margin-bottom: 8px; font-weight: 700; }
+    .hero p { font-size: 1rem; opacity: 0.95; max-width: 650px; margin: 0 auto; }
 
     /* Category Filter Pills */
     .container { max-width: 1280px; margin: 30px auto; padding: 0 20px; }
@@ -115,8 +120,12 @@ app.get('/', (req, res) => {
       font-size: 4.2rem; background: linear-gradient(145deg, #f8fafc, #e2e8f0); cursor: pointer;
       position: relative;
     }
+    .discount-badge {
+      position: absolute; top: 10px; left: 10px; background: #dc2626; color: white;
+      padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 700;
+    }
     .rating-tag {
-      position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.9);
+      position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.92);
       padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; color: #d97706;
     }
     .card-body { padding: 16px; flex-grow: 1; display: flex; flex-direction: column; }
@@ -126,6 +135,7 @@ app.get('/', (req, res) => {
     .card-desc { font-size: 0.82rem; color: #64748b; margin-bottom: 14px; line-height: 1.4; }
     .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; border-top: 1px solid #f1f5f9; }
     .price { font-size: 1.18rem; font-weight: 700; color: #0f172a; }
+    .old-price { font-size: 0.82rem; color: #94a3b8; text-decoration: line-through; margin-left: 5px; font-weight: 400; }
     .add-btn {
       background: #10b981; color: white; border: none; padding: 7px 14px;
       border-radius: 7px; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: 0.2s;
@@ -144,7 +154,7 @@ app.get('/', (req, res) => {
     }
     .cart-drawer.open { right: 0; }
     .drawer-header {
-      padding: 18px 20px; background: #0f172a; color: white;
+      padding: 16px 20px; background: #0f172a; color: white;
       display: flex; justify-content: space-between; align-items: center;
     }
     .close-btn { background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
@@ -168,15 +178,22 @@ app.get('/', (req, res) => {
     /* Modal (Product Detail & Checkout) */
     .modal {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      background: white; width: 92%; max-width: 480px; border-radius: 14px;
-      z-index: 300; display: none; box-shadow: 0 20px 40px rgba(0,0,0,0.25); overflow: hidden;
+      background: white; width: 92%; max-width: 490px; border-radius: 14px;
+      z-index: 300; display: none; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+      max-height: 92vh; overflow-y: auto;
     }
-    .modal-body { padding: 24px; }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .modal-body { padding: 20px 24px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
     .form-group input, .form-group select, .form-group textarea {
-      width: 100%; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 0.9rem;
+      width: 100%; padding: 9px 12px; border: 1.5px solid #cbd5e1; border-radius: 7px; font-size: 0.9rem; outline: none;
     }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #2563eb; }
+    .card-details-box {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; padding: 12px; border-radius: 8px;
+      margin-bottom: 12px; display: none;
+    }
+    .card-row { display: flex; gap: 10px; }
 
     /* Toast */
     #toast {
@@ -201,9 +218,9 @@ app.get('/', (req, res) => {
     </div>
   </div>
 
-  <!-- Navbar -->
+  <!-- Navigation -->
   <nav>
-    <div class="logo" onclick="filterCategory('All')">🛒 Desi<span>Mart</span></div>
+    <div class="logo" onclick="setCategory('All', document.querySelector('.filter-btn'))">🛒 Desi<span>Mart</span></div>
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="Search 30+ products (headphones, watch, almonds...)" onkeyup="renderProducts()" />
     </div>
@@ -212,10 +229,11 @@ app.get('/', (req, res) => {
     </button>
   </nav>
 
-  <!-- Hero Banner -->
+  <!-- Realistic Mega Sale Hero Banner -->
   <section class="hero">
-    <h1>Mega Cloud Sale — 30+ Curated Products</h1>
-    <p>Select products, view details, manage your cart, and experience seamless end-to-end checkout powered by AWS ECS Fargate & RDS.</p>
+    <div class="offer-pill">🔥 LIMITED TIME OFFER • FLAT 20% OFF ON ALL PRODUCTS</div>
+    <h1>DesiMart Grand Shopping Festival</h1>
+    <p>Shop top-rated electronics, wearables, gourmet dry fruits & home essentials with free pan-India shipping and extra 20% instant discount at checkout!</p>
   </section>
 
   <!-- Main Catalog -->
@@ -243,7 +261,11 @@ app.get('/', (req, res) => {
     </div>
     <div class="cart-items" id="cartItemsContainer"></div>
     <div class="drawer-footer">
-      <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:700;">
+      <div style="display:flex; justify-content:space-between; font-size:0.9rem; color:#10b981; font-weight:600; margin-bottom:4px;">
+        <span>Mega Sale Discount (20% Applied):</span>
+        <span>Included</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:700;">
         <span>Total Payable:</span>
         <span>₹<span id="drawerTotal">0</span></span>
       </div>
@@ -263,36 +285,59 @@ app.get('/', (req, res) => {
   <!-- Checkout Modal -->
   <div class="modal" id="checkoutModal">
     <div class="drawer-header">
-      <h3>💳 Express Checkout</h3>
+      <h3>💳 Secure Checkout</h3>
       <button class="close-btn" onclick="closeAllModals()">&times;</button>
     </div>
     <div class="modal-body" id="checkoutContent">
       <form onsubmit="placeOrder(event)">
         <div class="form-group">
-          <label>Full Name</label>
+          <label>Full Name *</label>
           <input type="text" id="custName" required placeholder="Enter your full name" />
         </div>
         <div class="form-group">
-          <label>Mobile Number</label>
-          <input type="tel" id="custPhone" required placeholder="e.g. 9876543210" />
+          <label>Mobile Number (10 Digits - Optional)</label>
+          <input type="tel" id="custPhone" maxlength="10" pattern="[0-9]{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="e.g. 9876543210 (10 digits)" />
         </div>
         <div class="form-group">
-          <label>Delivery Address (City & Pincode)</label>
-          <textarea id="custAddress" rows="2" required placeholder="Flat No, Area, Pune - 411045"></textarea>
+          <label>Delivery Address (City & Pincode) *</label>
+          <textarea id="custAddress" rows="2" required placeholder="Flat No, Society, Area, City - Pincode"></textarea>
         </div>
         <div class="form-group">
-          <label>Payment Method</label>
-          <select id="payMethod">
+          <label>Payment Method *</label>
+          <select id="payMethod" onchange="toggleCardFields()">
             <option value="UPI (GPay / PhonePe)">UPI (GPay / PhonePe / Paytm)</option>
             <option value="Credit / Debit Card">Credit / Debit Card</option>
             <option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
           </select>
         </div>
-        <div style="background:#f1f5f9; padding:10px; border-radius:8px; font-weight:600; display:flex; justify-content:space-between;">
-          <span>Order Grand Total:</span>
-          <span style="color:#2563eb;">₹<span id="checkoutTotal">0</span></span>
+
+        <!-- Credit / Debit Card Details (Shows when Card is selected) -->
+        <div class="card-details-box" id="cardDetailsBox">
+          <div class="form-group">
+            <label>Card Holder Name *</label>
+            <input type="text" id="cardName" placeholder="Name on Card" />
+          </div>
+          <div class="form-group">
+            <label>Card Number (16 Digits) *</label>
+            <input type="text" id="cardNumber" maxlength="16" pattern="[0-9]{16}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="1234 5678 9012 3456" />
+          </div>
+          <div class="card-row">
+            <div class="form-group" style="flex:1; margin-bottom:0;">
+              <label>Expiry (MM/YY) *</label>
+              <input type="text" id="cardExpiry" maxlength="5" placeholder="08/29" />
+            </div>
+            <div class="form-group" style="flex:1; margin-bottom:0;">
+              <label>CVV (3 Digits) *</label>
+              <input type="password" id="cardCvv" maxlength="3" pattern="[0-9]{3}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="123" />
+            </div>
+          </div>
         </div>
-        <button type="submit" class="checkout-btn" style="background:#10b981;">✅ Confirm & Place Order</button>
+
+        <div style="background:#f1f5f9; padding:10px 12px; border-radius:8px; font-weight:600; display:flex; justify-content:space-between; align-items:center;">
+          <span>Order Total (After 20% OFF):</span>
+          <span style="color:#2563eb; font-size:1.1rem;">₹<span id="checkoutTotal">0</span></span>
+        </div>
+        <button type="submit" class="checkout-btn" style="background:#10b981;">✅ Complete Payment & Place Order</button>
       </form>
     </div>
   </div>
@@ -300,16 +345,16 @@ app.get('/', (req, res) => {
   <div id="toast">Notification</div>
 
   <footer>
-    DesiMart Cloud E-Commerce • Automated with Terraform, Docker, GitHub Actions & AWS ECS Fargate
+    © 2026 DesiMart Online Store • Fast Pan-India Delivery • Secure Payments
   </footer>
 
   <script>
-    // 30 Curated Products Catalog
+    // 30 Curated Products Catalog (Prices include 20% discount)
     const products = [
       { id: 1, name: "Pro Wireless ANC Headphones", cat: "Electronics", price: 4999, icon: "🎧", rating: "4.8", desc: "Active noise cancellation with 40-hour battery backup & deep bass." },
       { id: 2, name: "Smart Fitness Watch Ultra", cat: "Wearables", price: 3499, icon: "⌚", rating: "4.7", desc: "AMOLED display, SpO2 monitor, GPS tracking & 10-day battery." },
       { id: 3, name: "Mangalmurti Roasted Dry-Fruit Box", cat: "Gourmet Foods", price: 850, icon: "🥜", rating: "4.9", desc: "Premium peri-peri & salted almonds, cashews and pistachios pack." },
-      { id: 4, name: "Mechanical RGB Dev Keyboard", cat: "Electronics", price: 2799, icon: "⌨️", rating: "4.8", desc: "Tactile blue switches built for cloud engineers & fast coding." },
+      { id: 4, name: "Mechanical RGB Dev Keyboard", cat: "Electronics", price: 2799, icon: "⌨️", rating: "4.8", desc: "Tactile switches built for professionals & fast typing." },
       { id: 5, name: "4K Ultra HD Action Camera", cat: "Electronics", price: 6499, icon: "📷", rating: "4.6", desc: "Waterproof sports camera with image stabilization & Wi-Fi." },
       { id: 6, name: "Ergonomic Wireless Mouse", cat: "Electronics", price: 1199, icon: "🖱️", rating: "4.5", desc: "Silent click rechargeable mouse with adjustable DPI." },
       { id: 7, name: "Bluetooth Portable Boom Speaker", cat: "Electronics", price: 2299, icon: "🔊", rating: "4.7", desc: "20W stereo sound with IPX7 waterproof outdoor body." },
@@ -357,9 +402,12 @@ app.get('/', (req, res) => {
         return matchCat && matchText;
       });
 
-      grid.innerHTML = filtered.map(p => \`
+      grid.innerHTML = filtered.map(p => {
+        const mrp = Math.round(p.price * 1.25);
+        return \`
         <div class="card">
           <div class="card-img" onclick="openProductDetail(\${p.id})">
+            <span class="discount-badge">20% OFF</span>
             \${p.icon}
             <span class="rating-tag">⭐ \${p.rating}</span>
           </div>
@@ -368,24 +416,34 @@ app.get('/', (req, res) => {
             <div class="card-title" onclick="openProductDetail(\${p.id})">\${p.name}</div>
             <div class="card-desc">\${p.desc}</div>
             <div class="card-footer">
-              <span class="price">₹\${p.price.toLocaleString('en-IN')}</span>
+              <div>
+                <span class="price">₹\${p.price.toLocaleString('en-IN')}</span>
+                <span class="old-price">₹\${mrp.toLocaleString('en-IN')}</span>
+              </div>
               <button class="add-btn" onclick="addToCart(\${p.id})">+ Add</button>
             </div>
           </div>
         </div>
-      \`).join('');
+      \`}).join('');
     }
 
     function openProductDetail(id) {
       const p = products.find(item => item.id === id);
+      const mrp = Math.round(p.price * 1.25);
       document.getElementById('modalTitle').innerText = p.cat;
       document.getElementById('modalContent').innerHTML = \`
-        <div style="text-align:center; font-size:5rem; background:#f8fafc; padding:20px; border-radius:12px; margin-bottom:16px;">\${p.icon}</div>
+        <div style="text-align:center; font-size:5rem; background:#f8fafc; padding:20px; border-radius:12px; margin-bottom:16px; position:relative;">
+          <span class="discount-badge">20% OFF</span>
+          \${p.icon}
+        </div>
         <h2 style="font-size:1.3rem; margin-bottom:6px;">\${p.name}</h2>
-        <div style="color:#d97706; font-weight:600; font-size:0.9rem; margin-bottom:10px;">⭐ \${p.rating} / 5.0 • In Stock (Fast Delivery)</div>
+        <div style="color:#d97706; font-weight:600; font-size:0.9rem; margin-bottom:10px;">⭐ \${p.rating} / 5.0 • In Stock (Delivery in 7-10 Days)</div>
         <p style="color:#475569; font-size:0.92rem; line-height:1.5; margin-bottom:18px;">\${p.desc}</p>
         <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #e2e8f0; padding-top:16px;">
-          <span style="font-size:1.5rem; font-weight:700;">₹\${p.price.toLocaleString('en-IN')}</span>
+          <div>
+            <span style="font-size:1.5rem; font-weight:700;">₹\${p.price.toLocaleString('en-IN')}</span>
+            <span class="old-price">₹\${mrp.toLocaleString('en-IN')}</span>
+          </div>
           <button class="add-btn" style="padding:10px 22px; font-size:0.95rem;" onclick="addToCart(\${p.id}); closeAllModals();">🛒 Add to Cart</button>
         </div>
       \`;
@@ -462,35 +520,55 @@ app.get('/', (req, res) => {
       document.getElementById('checkoutTotal').innerText = totalPrice.toLocaleString('en-IN');
       document.getElementById('cartDrawer').classList.remove('open');
       document.getElementById('checkoutModal').style.display = 'block';
+      toggleCardFields();
+    }
+
+    function toggleCardFields() {
+      const method = document.getElementById('payMethod').value;
+      const cardBox = document.getElementById('cardDetailsBox');
+      const isCard = method === 'Credit / Debit Card';
+      cardBox.style.display = isCard ? 'block' : 'none';
+      document.getElementById('cardName').required = isCard;
+      document.getElementById('cardNumber').required = isCard;
+      document.getElementById('cardExpiry').required = isCard;
+      document.getElementById('cardCvv').required = isCard;
     }
 
     function placeOrder(e) {
       e.preventDefault();
       const name = document.getElementById('custName').value;
+      const phone = document.getElementById('custPhone').value;
       const method = document.getElementById('payMethod').value;
       const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
       const orderId = 'DM-' + Math.floor(100000 + Math.random() * 900000);
 
+      let paymentNote = method;
+      if (method === 'Credit / Debit Card') {
+        const cardNum = document.getElementById('cardNumber').value;
+        paymentNote = 'Card ending in **** ' + cardNum.slice(-4);
+      }
+
       document.getElementById('checkoutContent').innerHTML = \`
-        <div style="text-align:center; padding:15px 5px;">
-          <div style="font-size:4rem; margin-bottom:10px;">🎉</div>
-          <h2 style="color:#10b981; margin-bottom:8px;">Order Placed Successfully!</h2>
-          <p style="color:#475569; font-size:0.92rem; margin-bottom:14px;">Thank you, <strong>\${name}</strong>! Your order has been confirmed.</p>
-          <div style="background:#f8fafc; border:1px dashed #94a3b8; padding:12px; border-radius:8px; text-align:left; font-size:0.88rem; margin-bottom:18px;">
-            <div><strong>Order ID:</strong> \${orderId}</div>
-            <div><strong>Amount Paid:</strong> ₹\${totalPrice.toLocaleString('en-IN')}</div>
-            <div><strong>Payment Mode:</strong> \${method}</div>
-            <div><strong>Served By ECS Node:</strong> ${containerId}</div>
+        <div style="text-align:center; padding:10px 5px;">
+          <div style="font-size:4rem; margin-bottom:8px;">🎉</div>
+          <h2 style="color:#10b981; margin-bottom:6px;">Thank You, \${name}!</h2>
+          <p style="color:#0f172a; font-weight:600; font-size:0.95rem; margin-bottom:6px;">
+            Your payment is successful & order has been confirmed.
+          </p>
+          <div style="background:#ecfdf5; border:1px solid #10b981; color:#065f46; padding:10px; border-radius:8px; font-size:0.88rem; font-weight:600; margin-bottom:14px;">
+            🚚 Estimated Delivery: Your order will be delivered within 7 to 10 days.
           </div>
-          <button class="checkout-btn" onclick="resetStore()">Continue Shopping</button>
+          <div style="background:#f8fafc; border:1px dashed #94a3b8; padding:12px; border-radius:8px; text-align:left; font-size:0.86rem; margin-bottom:16px;">
+            <div><strong>Order ID:</strong> \${orderId}</div>
+            \${phone ? '<div><strong>Mobile:</strong> +91 ' + phone + '</div>' : ''}
+            <div><strong>Amount Paid:</strong> ₹\${totalPrice.toLocaleString('en-IN')}</div>
+            <div><strong>Payment Mode:</strong> \${paymentNote}</div>
+          </div>
+          <button class="checkout-btn" onclick="location.reload()">Continue Shopping</button>
         </div>
       \`;
       cart = [];
       updateCartUI();
-    }
-
-    function resetStore() {
-      location.reload();
     }
 
     function closeAllModals() {
