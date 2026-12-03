@@ -258,5 +258,5 @@ app.get('/', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(\`DesiMart E-Commerce server running on port \${PORT}\`);
+  console.log('DesiMart E-Commerce server running on port' + PORT);
 });
