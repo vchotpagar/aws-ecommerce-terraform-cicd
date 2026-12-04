@@ -1,4 +1,4 @@
-const express = require('express');
+﻿const express = require('express');
 const mysql = require('mysql2');
 const os = require('os');
 
@@ -62,7 +62,7 @@ app.post('/api/orders', (req, res) => {
     if (err) {
       return res.status(500).json({ success: false, error: err.message });
     }
-    console.log(\`[NEW ORDER RECEIVED] ID: \${orderId} | Customer: \${name} | Amount: Rs.\${totalAmount}\`);
+    console.log(`[NEW ORDER RECEIVED] ID: ${orderId} | Customer: ${name} | Amount: Rs.${totalAmount}`);
     res.status(201).json({ success: true, dbRowId: result.insertId });
   });
 });
@@ -75,26 +75,26 @@ app.get('/admin-orders', (req, res) => {
 
   dbPool.query('SELECT * FROM orders ORDER BY order_date DESC', (err, rows) => {
     if (err) {
-      return res.status(500).send(\`<h2>Database Error: \${err.message}</h2>\`);
+      return res.status(500).send(`<h2>Database Error: ${err.message}</h2>`);
     }
 
     const totalRevenue = rows.reduce((sum, r) => sum + parseFloat(r.total_amount || 0), 0);
     const tableRows = rows.length === 0
       ? '<tr><td colspan="8" style="text-align:center; padding:30px; color:#64748b;">No orders placed yet.</td></tr>'
-      : rows.map(r => \`
+      : rows.map(r => `
         <tr>
-          <td><strong>\${r.order_id}</strong></td>
-          <td>\${r.customer_name}</td>
-          <td>\${r.mobile}</td>
-          <td>\${r.address}</td>
-          <td style="font-size:0.85rem;">\${r.items}</td>
-          <td style="font-weight:700; color:#10b981;">₹\${parseFloat(r.total_amount).toLocaleString('en-IN')}</td>
-          <td>\${r.payment_mode}</td>
-          <td style="font-size:0.82rem; color:#475569;">\${new Date(r.order_date).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</td>
+          <td><strong>${r.order_id}</strong></td>
+          <td>${r.customer_name}</td>
+          <td>${r.mobile}</td>
+          <td>${r.address}</td>
+          <td style="font-size:0.85rem;">${r.items}</td>
+          <td style="font-weight:700; color:#10b981;">â‚¹${parseFloat(r.total_amount).toLocaleString('en-IN')}</td>
+          <td>${r.payment_mode}</td>
+          <td style="font-size:0.82rem; color:#475569;">${new Date(r.order_date).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</td>
         </tr>
-      \`).join('');
+      `).join('');
 
-    res.send(\`
+    res.send(`
       <!DOCTYPE html>
       <html lang="en">
       <head>
@@ -115,22 +115,22 @@ app.get('/admin-orders', (req, res) => {
       <body>
         <div class="header">
           <div>
-            <h1 style="margin:0;">🔒 Admin Orders Dashboard (AWS RDS)</h1>
+            <h1 style="margin:0;">ðŸ”’ Admin Orders Dashboard (AWS RDS)</h1>
             <p style="margin:4px 0 0; color:#64748b; font-size:0.9rem;">Live records from Private Subnet MySQL: <code>ecommercedb.orders</code></p>
           </div>
           <div style="display:flex; gap:10px;">
-            <a href="/admin-orders?key=\${ADMIN_KEY}" class="btn" style="background:#10b981;">🔄 Refresh</a>
-            <a href="/" class="btn">← Storefront</a>
+            <a href="/admin-orders?key=${ADMIN_KEY}" class="btn" style="background:#10b981;">ðŸ”„ Refresh</a>
+            <a href="/" class="btn">â† Storefront</a>
           </div>
         </div>
         <div class="stats">
           <div class="stat-card">
             <div style="font-size:0.85rem; color:#64748b;">Total Orders</div>
-            <div style="font-size:1.8rem; font-weight:700;">\${rows.length}</div>
+            <div style="font-size:1.8rem; font-weight:700;">${rows.length}</div>
           </div>
           <div class="stat-card" style="border-left-color:#10b981;">
             <div style="font-size:0.85rem; color:#64748b;">Total Sales</div>
-            <div style="font-size:1.8rem; font-weight:700; color:#10b981;">₹\${totalRevenue.toLocaleString('en-IN')}</div>
+            <div style="font-size:1.8rem; font-weight:700; color:#10b981;">â‚¹${totalRevenue.toLocaleString('en-IN')}</div>
           </div>
         </div>
         <div style="overflow-x:auto;">
@@ -140,12 +140,12 @@ app.get('/admin-orders', (req, res) => {
                 <th>Order ID</th><th>Customer</th><th>Mobile</th><th>Address</th><th>Items</th><th>Bill</th><th>Payment</th><th>Time (IST)</th>
               </tr>
             </thead>
-            <tbody>\${tableRows}</tbody>
+            <tbody>${tableRows}</tbody>
           </table>
         </div>
       </body>
       </html>
-    \`);
+    `);
   });
 });
 
@@ -157,7 +157,7 @@ app.get('/', (req, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DesiMart | Online Shopping Store — Flat 20% OFF</title>
+  <title>DesiMart | Online Shopping Store â€” Flat 20% OFF</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
@@ -229,7 +229,7 @@ app.get('/', (req, res) => {
 <body>
 
   <div class="devops-bar">
-    <div>🚀 <strong>AWS 3-Tier Live Architecture</strong> | Region: <code>ap-southeast-2</code></div>
+    <div>ðŸš€ <strong>AWS 3-Tier Live Architecture</strong> | Region: <code>ap-southeast-2</code></div>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
       <span class="badge badge-blue">ECS Task: ${containerId}</span>
       <span class="badge ${isDbConnected ? 'badge-green' : 'badge-red'}">RDS: ${dbStatus}</span>
@@ -237,17 +237,17 @@ app.get('/', (req, res) => {
   </div>
 
   <nav>
-    <div class="logo" onclick="setCategory('All', document.querySelector('.filter-btn'))">🛒 Desi<span>Mart</span></div>
+    <div class="logo" onclick="setCategory('All', document.querySelector('.filter-btn'))">ðŸ›’ Desi<span>Mart</span></div>
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="Search 30+ products (headphones, watch, almonds...)" onkeyup="renderProducts()" />
     </div>
     <button class="cart-btn" onclick="toggleCart(true)">
-      🛍️ Cart (<span id="cart-count">0</span>) • ₹<span id="nav-total">0</span>
+      ðŸ›ï¸ Cart (<span id="cart-count">0</span>) â€¢ â‚¹<span id="nav-total">0</span>
     </button>
   </nav>
 
   <section class="hero">
-    <div class="offer-pill">🔥 LIMITED TIME OFFER • FLAT 20% OFF ON ALL PRODUCTS</div>
+    <div class="offer-pill">ðŸ”¥ LIMITED TIME OFFER â€¢ FLAT 20% OFF ON ALL PRODUCTS</div>
     <h1>DesiMart Grand Shopping Festival</h1>
     <p>Shop top-rated electronics, wearables, gourmet dry fruits & home essentials with free pan-India shipping and extra 20% instant discount!</p>
   </section>
@@ -268,7 +268,7 @@ app.get('/', (req, res) => {
 
   <div class="cart-drawer" id="cartDrawer">
     <div class="drawer-header">
-      <h3>🛍️ Your Shopping Cart</h3>
+      <h3>ðŸ›ï¸ Your Shopping Cart</h3>
       <button class="close-btn" onclick="toggleCart(false)">&times;</button>
     </div>
     <div class="cart-items" id="cartItemsContainer"></div>
@@ -279,9 +279,9 @@ app.get('/', (req, res) => {
       </div>
       <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:700;">
         <span>Total Payable:</span>
-        <span>₹<span id="drawerTotal">0</span></span>
+        <span>â‚¹<span id="drawerTotal">0</span></span>
       </div>
-      <button class="checkout-btn" onclick="openCheckout()">Proceed to Checkout →</button>
+      <button class="checkout-btn" onclick="openCheckout()">Proceed to Checkout â†’</button>
     </div>
   </div>
 
@@ -295,7 +295,7 @@ app.get('/', (req, res) => {
 
   <div class="modal" id="checkoutModal">
     <div class="drawer-header">
-      <h3>💳 Secure Checkout</h3>
+      <h3>ðŸ’³ Secure Checkout</h3>
       <button class="close-btn" onclick="closeAllModals()">&times;</button>
     </div>
     <div class="modal-body" id="checkoutContent">
@@ -344,9 +344,9 @@ app.get('/', (req, res) => {
 
         <div style="background:#f1f5f9; padding:10px 12px; border-radius:8px; font-weight:600; display:flex; justify-content:space-between; align-items:center;">
           <span>Order Total (After 20% OFF):</span>
-          <span style="color:#2563eb; font-size:1.1rem;">₹<span id="checkoutTotal">0</span></span>
+          <span style="color:#2563eb; font-size:1.1rem;">â‚¹<span id="checkoutTotal">0</span></span>
         </div>
-        <button type="submit" id="submitOrderBtn" class="checkout-btn" style="background:#10b981;">✅ Complete Payment & Place Order</button>
+        <button type="submit" id="submitOrderBtn" class="checkout-btn" style="background:#10b981;">âœ… Complete Payment & Place Order</button>
       </form>
     </div>
   </div>
@@ -354,11 +354,272 @@ app.get('/', (req, res) => {
   <div id="toast">Notification</div>
 
   <footer>
-    © 2026 DesiMart Online Store • Fast Pan-India Delivery • Secure Payments
+    Â© 2026 DesiMart Online Store â€¢ Fast Pan-India Delivery â€¢ Secure Payments
   </footer>
 
   <script>
     const products = [
-      { id: 1, name: "Pro Wireless ANC Headphones", cat: "Electronics", price: 4999, icon: "🎧", rating: "4.8", desc: "Active noise cancellation with 40-hour battery backup & deep bass." },
-      { id: 2, name: "Smart Fitness Watch Ultra", cat: "Wearables", price: 3499, icon: "⌚", rating: "4.7", desc: "AMOLED display, SpO2 monitor, GPS tracking & 10-day battery." },
-      { id:
+      { id: 1, name: "Pro Wireless ANC Headphones", cat: "Electronics", price: 4999, icon: "ðŸŽ§", rating: "4.8", desc: "Active noise cancellation with 40-hour battery backup & deep bass." },
+      { id: 2, name: "Smart Fitness Watch Ultra", cat: "Wearables", price: 3499, icon: "âŒš", rating: "4.7", desc: "AMOLED display, SpO2 monitor, GPS tracking & 10-day battery." },
+      { id: 3, name: "Mangalmurti Roasted Dry-Fruit Box", cat: "Gourmet Foods", price: 850, icon: "ðŸ¥œ", rating: "4.9", desc: "Premium peri-peri & salted almonds, cashews and pistachios pack." },
+      { id: 4, name: "Mechanical RGB Dev Keyboard", cat: "Electronics", price: 2799, icon: "âŒ¨ï¸", rating: "4.8", desc: "Tactile switches built for professionals & fast typing." },
+      { id: 5, name: "4K Ultra HD Action Camera", cat: "Electronics", price: 6499, icon: "ðŸ“·", rating: "4.6", desc: "Waterproof sports camera with image stabilization & Wi-Fi." },
+      { id: 6, name: "Ergonomic Wireless Mouse", cat: "Electronics", price: 1199, icon: "ðŸ–±ï¸", rating: "4.5", desc: "Silent click rechargeable mouse with adjustable DPI." },
+      { id: 7, name: "Bluetooth Portable Boom Speaker", cat: "Electronics", price: 2299, icon: "ðŸ”Š", rating: "4.7", desc: "20W stereo sound with IPX7 waterproof outdoor body." },
+      { id: 8, name: "USB-C 7-in-1 Multiport Hub", cat: "Electronics", price: 1899, icon: "ðŸ”Œ", rating: "4.6", desc: "HDMI 4K, 3x USB 3.0, SD card reader & 100W PD charging." },
+      { id: 9, name: "20000mAh Fast Power Bank", cat: "Electronics", price: 1699, icon: "ðŸ”‹", rating: "4.7", desc: "22.5W two-way fast charging lithium polymer battery pack." },
+      { id: 10, name: "Smart Ring Health Tracker", cat: "Wearables", price: 5999, icon: "ðŸ’", rating: "4.5", desc: "Sleek titanium smart ring for sleep, heart rate & step tracking." },
+      { id: 11, name: "True Wireless Gaming Earbuds", cat: "Wearables", price: 1799, icon: "ðŸŽµ", rating: "4.6", desc: "40ms ultra-low latency mode with quad-mic ENC." },
+      { id: 12, name: "Polarized UV400 Aviator Sunglasses", cat: "Wearables", price: 1299, icon: "ðŸ•¶ï¸", rating: "4.5", desc: "Lightweight metal frame with anti-glare polarized lenses." },
+      { id: 13, name: "Kashmiri Saffron & Honey Jar", cat: "Gourmet Foods", price: 699, icon: "ðŸ¯", rating: "4.9", desc: "100% pure organic wildflower honey infused with saffron strands." },
+      { id: 14, name: "Artisanal Dark Chocolate Assortment", cat: "Gourmet Foods", price: 549, icon: "ðŸ«", rating: "4.8", desc: "70% single-origin cocoa chocolates with roasted hazelnut." },
+      { id: 15, name: "Nilgiri Masala Chai Premix", cat: "Gourmet Foods", price: 399, icon: "â˜•", rating: "4.7", desc: "Authentic cardamom, ginger & clove aromatic tea blend." },
+      { id: 16, name: "Cold-Pressed Extra Virgin Olive Oil", cat: "Gourmet Foods", price: 950, icon: "ðŸ«’", rating: "4.6", desc: "Imported 1L bottle ideal for healthy salads and grilling." },
+      { id: 17, name: "Organic Quinoa & Chia Superfood Pack", cat: "Gourmet Foods", price: 480, icon: "ðŸŒ¾", rating: "4.7", desc: "High-protein gluten-free fitness grains combo (1kg)." },
+      { id: 18, name: "Men's Classic Cotton Polo T-Shirt", cat: "Fashion", price: 899, icon: "ðŸ‘•", rating: "4.5", desc: "Breathable 100% combed cotton bio-washed navy polo." },
+      { id: 19, name: "Urban Waterproof Laptop Backpack", cat: "Fashion", price: 1999, icon: "ðŸŽ’", rating: "4.8", desc: "Fits 16-inch laptop with anti-theft pocket & USB port." },
+      { id: 20, name: "Lightweight Running Sneakers", cat: "Fashion", price: 2499, icon: "ðŸ‘Ÿ", rating: "4.6", desc: "Memory foam cushioned sole for daily jogging and gym." },
+      { id: 21, name: "Genuine Leather Slim Wallet", cat: "Fashion", price: 799, icon: "ðŸ‘›", rating: "4.7", desc: "RFID protected handcrafted bi-fold wallet with 8 card slots." },
+      { id: 22, name: "All-Weather Windcheater Jacket", cat: "Fashion", price: 1799, icon: "ðŸ§¥", rating: "4.6", desc: "Lightweight foldable hooded jacket for monsoon & travel." },
+      { id: 23, name: "Stainless Steel Vacuum Flask (1L)", cat: "Home & Kitchen", price: 749, icon: "ðŸ¶", rating: "4.8", desc: "Keeps water hot or cold for 24 hours with copper coating." },
+      { id: 24, name: "Electric Espresso & Cappuccino Maker", cat: "Home & Kitchen", price: 4599, icon: "ðŸ«–", rating: "4.7", desc: "15-bar pressure pump with milk frother wand for home cafe." },
+      { id: 25, name: "Smart Wi-Fi LED Desk Lamp", cat: "Home & Kitchen", price: 1399, icon: "ðŸ’¡", rating: "4.6", desc: "3 color temperatures with touch dimming & eye-care mode." },
+      { id: 26, name: "Digital Air Fryer (4.5 Litre)", cat: "Home & Kitchen", price: 5299, icon: "ðŸŸ", rating: "4.8", desc: "85% less oil cooking with 8 preset touch menus." },
+      { id: 27, name: "Aromatherapy Ultrasonic Diffuser", cat: "Home & Kitchen", price: 1149, icon: "ðŸ•¯ï¸", rating: "4.5", desc: "7-color mood LED light with auto shut-off & lavender oil." },
+      { id: 28, name: "Non-Stick Granite Cookware Set", cat: "Home & Kitchen", price: 2899, icon: "ðŸ³", rating: "4.7", desc: "3-piece induction-friendly fry pan, kadhai & tawa set." },
+      { id: 29, name: "HEPA Air Purifier for Bedroom", cat: "Home & Kitchen", price: 6999, icon: "ðŸŒ¬ï¸", rating: "4.8", desc: "Removes 99.97% dust, pollen & smoke with silent sleep mode." },
+      { id: 30, name: "Aluminium Foldable Laptop Stand", cat: "Electronics", price: 999, icon: "ðŸ’»", rating: "4.9", desc: "6-level height adjustable ergonomic riser for better posture." }
+    ];
+
+    let selectedCategory = 'All';
+    let cart = [];
+
+    function setCategory(cat, btn) {
+      selectedCategory = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const grid = document.getElementById('productGrid');
+      const filtered = products.filter(p => {
+        const matchCat = selectedCategory === 'All' || p.cat === selectedCategory;
+        const matchText = p.name.toLowerCase().includes(query) || p.cat.toLowerCase().includes(query);
+        return matchCat && matchText;
+      });
+
+      grid.innerHTML = filtered.map(p => {
+        const mrp = Math.round(p.price * 1.25);
+        return `
+        <div class="card">
+          <div class="card-img" onclick="openProductDetail(${p.id})">
+            <span class="discount-badge">20% OFF</span>
+            ${p.icon}
+            <span class="rating-tag">â­ ${p.rating}</span>
+          </div>
+          <div class="card-body">
+            <div class="category">${p.cat}</div>
+            <div class="card-title" onclick="openProductDetail(${p.id})">${p.name}</div>
+            <div class="card-desc">${p.desc}</div>
+            <div class="card-footer">
+              <div>
+                <span class="price">â‚¹${p.price.toLocaleString('en-IN')}</span>
+                <span class="old-price">â‚¹${mrp.toLocaleString('en-IN')}</span>
+              </div>
+              <button class="add-btn" onclick="addToCart(${p.id})">+ Add</button>
+            </div>
+          </div>
+        </div>
+      `}).join('');
+    }
+
+    function openProductDetail(id) {
+      const p = products.find(item => item.id === id);
+      const mrp = Math.round(p.price * 1.25);
+      document.getElementById('modalTitle').innerText = p.cat;
+      document.getElementById('modalContent').innerHTML = `
+        <div style="text-align:center; font-size:5rem; background:#f8fafc; padding:20px; border-radius:12px; margin-bottom:16px; position:relative;">
+          <span class="discount-badge">20% OFF</span>
+          ${p.icon}
+        </div>
+        <h2 style="font-size:1.3rem; margin-bottom:6px;">${p.name}</h2>
+        <div style="color:#d97706; font-weight:600; font-size:0.9rem; margin-bottom:10px;">â­ ${p.rating} / 5.0 â€¢ In Stock (Delivery in 7-10 Days)</div>
+        <p style="color:#475569; font-size:0.92rem; line-height:1.5; margin-bottom:18px;">${p.desc}</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #e2e8f0; padding-top:16px;">
+          <div>
+            <span style="font-size:1.5rem; font-weight:700;">â‚¹${p.price.toLocaleString('en-IN')}</span>
+            <span class="old-price">â‚¹${mrp.toLocaleString('en-IN')}</span>
+          </div>
+          <button class="add-btn" style="padding:10px 22px; font-size:0.95rem;" onclick="addToCart(${p.id}); closeAllModals();">ðŸ›’ Add to Cart</button>
+        </div>
+      `;
+      document.getElementById('overlay').style.display = 'block';
+      document.getElementById('productModal').style.display = 'block';
+    }
+
+    function addToCart(id) {
+      const p = products.find(item => item.id === id);
+      const existing = cart.find(item => item.id === id);
+      if (existing) existing.qty++;
+      else cart.push({ ...p, qty: 1 });
+      updateCartUI();
+      showToast('âœ… ' + p.name + ' added to cart!');
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex(item => item.id === id);
+      if (idx > -1) {
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      }
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      document.getElementById('cart-count').innerText = totalItems;
+      document.getElementById('nav-total').innerText = totalPrice.toLocaleString('en-IN');
+      document.getElementById('drawerTotal').innerText = totalPrice.toLocaleString('en-IN');
+
+      const container = document.getElementById('cartItemsContainer');
+      if (cart.length === 0) {
+        container.innerHTML = '<div style="text-align:center; color:#64748b; margin-top:60px;">ðŸ›’ Your cart is empty.<br>Add some products to get started!</div>';
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div style="font-size:2rem;">${item.icon}</div>
+          <div style="flex:1;">
+            <div style="font-weight:600; font-size:0.9rem;">${item.name}</div>
+            <div style="color:#2563eb; font-weight:600; font-size:0.85rem;">â‚¹${(item.price * item.qty).toLocaleString('en-IN')}</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+            <span style="font-weight:600; min-width:18px; text-align:center;">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCart(open) {
+      if (open) {
+        document.getElementById('overlay').style.display = 'block';
+        document.getElementById('cartDrawer').classList.add('open');
+      } else {
+        document.getElementById('cartDrawer').classList.remove('open');
+        document.getElementById('overlay').style.display = 'none';
+      }
+    }
+
+    function openCheckout() {
+      if (cart.length === 0) {
+        showToast('âš ï¸ Please add at least 1 product to cart first!');
+        return;
+      }
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      document.getElementById('checkoutTotal').innerText = totalPrice.toLocaleString('en-IN');
+      document.getElementById('cartDrawer').classList.remove('open');
+      document.getElementById('checkoutModal').style.display = 'block';
+      toggleCardFields();
+    }
+
+    function toggleCardFields() {
+      const method = document.getElementById('payMethod').value;
+      const cardBox = document.getElementById('cardDetailsBox');
+      const isCard = method === 'Credit / Debit Card';
+      cardBox.style.display = isCard ? 'block' : 'none';
+      document.getElementById('cardName').required = isCard;
+      document.getElementById('cardNumber').required = isCard;
+      document.getElementById('cardExpiry').required = isCard;
+      document.getElementById('cardCvv').required = isCard;
+    }
+
+    async function placeOrder(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitOrderBtn');
+      btn.disabled = true;
+      btn.innerText = 'Processing Order...';
+
+      const name = document.getElementById('custName').value;
+      const phone = document.getElementById('custPhone').value;
+      const address = document.getElementById('custAddress').value;
+      const method = document.getElementById('payMethod').value;
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      const orderId = 'DM-' + Math.floor(100000 + Math.random() * 900000);
+      const itemsSummary = cart.map(i => `${i.name} (x${i.qty})`).join(', ');
+
+      let paymentNote = method;
+      if (method === 'Credit / Debit Card') {
+        const cardNum = document.getElementById('cardNumber').value;
+        paymentNote = 'Card **** ' + cardNum.slice(-4);
+      }
+
+      try {
+        await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId, name, phone, address,
+            items: itemsSummary,
+            totalAmount: totalPrice,
+            paymentMode: paymentNote
+          })
+        });
+      } catch (err) {
+        console.error(err);
+      }
+
+      document.getElementById('checkoutContent').innerHTML = `
+        <div style="text-align:center; padding:10px 5px;">
+          <div style="font-size:4rem; margin-bottom:8px;">ðŸŽ‰</div>
+          <h2 style="color:#10b981; margin-bottom:6px;">Thank You, ${name}!</h2>
+          <p style="color:#0f172a; font-weight:600; font-size:0.95rem; margin-bottom:6px;">
+            Your payment is successful & order has been confirmed.
+          </p>
+          <div style="background:#ecfdf5; border:1px solid #10b981; color:#065f46; padding:10px; border-radius:8px; font-size:0.88rem; font-weight:600; margin-bottom:14px;">
+            ðŸšš Estimated Delivery: Your order will be delivered within 7 to 10 days.
+          </div>
+          <div style="background:#f8fafc; border:1px dashed #94a3b8; padding:12px; border-radius:8px; text-align:left; font-size:0.86rem; margin-bottom:16px;">
+            <div><strong>Order ID:</strong> ${orderId}</div>
+            ${phone ? '<div><strong>Mobile:</strong> +91 ' + phone + '</div>' : ''}
+            <div><strong>Amount Paid:</strong> â‚¹${totalPrice.toLocaleString('en-IN')}</div>
+            <div><strong>Payment Mode:</strong> ${paymentNote}</div>
+          </div>
+          <button class="checkout-btn" onclick="location.reload()">Continue Shopping</button>
+        </div>
+      `;
+      cart = [];
+      updateCartUI();
+    }
+
+    function closeAllModals() {
+      document.getElementById('overlay').style.display = 'none';
+      document.getElementById('cartDrawer').classList.remove('open');
+      document.getElementById('productModal').style.display = 'none';
+      document.getElementById('checkoutModal').style.display = 'none';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.className = 'show';
+      setTimeout(() => { toast.className = ''; }, 2600);
+    }
+
+    renderProducts();
+    updateCartUI();
+  </script>
+</body>
+</html>
+  `;
+  res.send(html);
+});
+
+app.listen(PORT, () => {
+  console.log('DesiMart E-Commerce server running on port ' + PORT);
+});
